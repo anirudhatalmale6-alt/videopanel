@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  videos    VideoCategory[]
+}
+
+model Star {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  photo     String?
+  bio       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  videos    VideoStar[]
+}
+
+model Site {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  logo      String?
+  url       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  videos    VideoSite[]
+}
+
+model Video {
+  id           String   @id @default(uuid())
+  title        String
+  slug         String   @unique
+  description  String?
+  affiliateUrl String?
+  videoFile    String
+  thumbnail    String?
+  duration     String?
+  fileSize     Int?
+  format       String?
+  views        Int      @default(0)
+  featured     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  categories   VideoCategory[]
+  stars        VideoStar[]
+  sites        VideoSite[]
+}
+
+model VideoCategory {
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  videoId    String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
+  @@id([videoId, categoryId])
+}
+
+model VideoStar {
+  video   Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  videoId String
+  star    Star   @relation(fields: [starId], references: [id], onDelete: Cascade)
+  starId  String
+  @@id([videoId, starId])
+}
+
+model VideoSite {
+  video   Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  videoId String
+  site    Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  siteId  String
+  @@id([videoId, siteId])
+}
